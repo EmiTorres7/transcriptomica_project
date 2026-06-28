@@ -1,0 +1,512 @@
+select(Description, geneID)
+install.packages("circlize")
+library(tidyverse)
+library(circlize)
+# 1. Transformar los datos a formato largo
+# Expandimos la columna geneID para tener un gen por fila
+df_individual <- enrGO_BP_Dys_df %>%
+# Separamos los IDs por la barra "/"
+separate_rows(geneID, sep = "/") %>%
+# Seleccionamos las columnas para el gráfico
+select(Description, geneID)
+# Opcional: Filtrar para no saturar el gráfico (ej: top 5 procesos)
+# df_individual <- df_individual %>% filter(Description %in% unique(Description)[1:5])
+# Generar el chord
+# 1. Limpieza y captura de sectores
+circos.clear()
+chordDiagram(df_individual, annotationTrack = NULL) # Ejecución invisible
+real_sectors <- get.all.sector.index()
+circos.clear()
+# 2. Configurar espacios (gaps)
+# Identificamos qué es proceso y qué es gen para poner un espacio grande entre bloques
+es_proceso <- real_sectors %in% df_individual$Description
+gaps <- rep(2, length(real_sectors))
+gaps[max(which(es_proceso))] <- 10  # Espacio tras el último proceso
+gaps[length(real_sectors)] <- 10    # Espacio tras el último gen
+# 3. Dibujo final
+circos.par(gap.after = gaps, start.degree = 90)
+chordDiagram(df_individual,
+annotationTrack = "grid",
+preAllocateTracks = list(track.height = 0.3),
+transparency = 0.5)
+# 4. Etiquetas de los genes y procesos
+circos.track(track.index = 1, panel.fun = function(x, y) {
+xlim = get.cell.meta.data("xlim")
+ylim = get.cell.meta.data("ylim")
+sector.name = get.cell.meta.data("sector.index")
+circos.text(mean(xlim), ylim[1] + 0.1, sector.name,
+facing = "clockwise",
+niceFacing = TRUE,
+adj = c(0, 0.5),
+cex = 0.5) # Si son muchos genes, baja este valor a 0.4
+}, bg.border = NA)
+circos.clear()
+# 1. Transformar los datos a formato largo
+# Expandimos la columna geneID para tener un gen por fila
+df_individual <- enrGO_BP_Up_df %>% # CAMBIAR ACA
+# Separamos los IDs por la barra "/"
+separate_rows(geneID, sep = "/") %>%
+# Seleccionamos las columnas para el gráfico
+select(Description, geneID)
+# Opcional: Filtrar para no saturar el gráfico (ej: top 5 procesos)
+# df_individual <- df_individual %>% filter(Description %in% unique(Description)[1:5])
+# Generar el chord
+# 1. Limpieza y captura de sectores
+circos.clear()
+chordDiagram(df_individual, annotationTrack = NULL) # Ejecución invisible
+real_sectors <- get.all.sector.index()
+circos.clear()
+# 2. Configurar espacios (gaps)
+# Identificamos qué es proceso y qué es gen para poner un espacio grande entre bloques
+es_proceso <- real_sectors %in% df_individual$Description
+gaps <- rep(2, length(real_sectors))
+gaps[max(which(es_proceso))] <- 10  # Espacio tras el último proceso
+gaps[length(real_sectors)] <- 10    # Espacio tras el último gen
+# 3. Dibujo final
+circos.par(gap.after = gaps, start.degree = 90)
+chordDiagram(df_individual,
+annotationTrack = "grid",
+preAllocateTracks = list(track.height = 0.3),
+transparency = 0.5)
+# 4. Etiquetas de los genes y procesos
+circos.track(track.index = 1, panel.fun = function(x, y) {
+xlim = get.cell.meta.data("xlim")
+ylim = get.cell.meta.data("ylim")
+sector.name = get.cell.meta.data("sector.index")
+circos.text(mean(xlim), ylim[1] + 0.1, sector.name,
+facing = "clockwise",
+niceFacing = TRUE,
+adj = c(0, 0.5),
+cex = 0.5) # Si son muchos genes, baja este valor a 0.4
+}, bg.border = NA)
+circos.clear()
+df_Dys_noFilter$SYMBOL.x
+sig_genes_Dys_q
+# preparo archivo para iRegulon
+write.csv(sig_genes_Dys_q, "sig_genes_Dys_q.csv")
+# preparo archivo para iRegulon
+write.csv(sig_genes_Dys_q, "sig_genes_Dys_q.csv",
+quote = FALSE, row.names = FALSE)
+write.csv(df_Dys_noFilter$SYMBOL.x, "genes_Dys_q.csv",
+quote = FALSE, row.names = FALSE)
+df_Up_noFilter$SYMBOL.x
+write.csv(df_Up_noFilter$SYMBOL.x, "genes_Up_q.csv",
+quote = FALSE, row.names = FALSE)
+setwd("/Users/mtellechea/Library/CloudStorage/OneDrive-CEDIE-CentrodeInvestigacionesEndocrinológicas/LABORATORIO4 - Documentos/proyecto TRANSCRIPTOMICA/wd_shared2b")
+View(GSE176153_mixture_file4_k)
+filtered_GSE176153_mixture_file4_k <- GSE176153_mixture_file4_k[GSE176153_mixture_file4_k$hgnc_symbol %in%
+df_Up_noFilter$SYMBOL.x,]
+View(filtered_GSE176153_mixture_file4_k) # 16 entries, 7 total columns
+filtered_GSE176153_mixture_file4_k$hgnc_symbol # falta el pseudogen
+filtered_GSE221615_mixture_file4_k <- GSE221615_mixture_file4_k[GSE221615_mixture_file4_k$hgnc_symbol %in%
+df_Up_noFilter$SYMBOL.x,]
+View(filtered_GSE221615_mixture_file4_k)
+# transponer all df except the first column
+filtered_GSE176153_mixture_file4_t_k <- data.frame (t(filtered_GSE176153_mixture_file4_k[-1]))
+filtered_GSE221615_mixture_file4_t_k <- data.frame (t(filtered_GSE221615_mixture_file4_k[-1]))
+# assign column names
+colnames(filtered_GSE176153_mixture_file4_t_k) <- filtered_GSE176153_mixture_file4_k$hgnc_symbol
+colnames(filtered_GSE221615_mixture_file4_t_k) <- filtered_GSE221615_mixture_file4_k$hgnc_symbol
+View(filtered_GSE221615_mixture_file4_t_k) # 27 entries, 16 total columns
+# agrego columna Mixture
+filtered_GSE176153_mixture_file4_t_k$Mixture <- rownames(filtered_GSE176153_mixture_file4_t_k)
+View(filtered_GSE176153_mixture_file4_t_k)
+filtered_GSE176153_mixture_file4_t_k$Mixture
+filtered_GSE221615_mixture_file4_t_k$Mixture <- rownames(filtered_GSE221615_mixture_file4_t_k)
+filtered_GSE221615_mixture_file4_t_k$Mixture
+# si no ejecute los OPCIONALES
+View (CIBERSORTx_HTk0)
+CIBERSORTx_HTk0_2<- CIBERSORTx_HTk0
+CIBERSORTx_ASk_2 <- CIBERSORTx_ASk1
+# combino las bdd
+correlation_HTk <- dplyr::inner_join(filtered_GSE176153_mixture_file4_t_k,
+CIBERSORTx_HTk0_2,
+by = 'Mixture')
+View(correlation_HTk) # 6 entries, 30 o 42 total columns
+correlation_ASk <- dplyr::inner_join(filtered_GSE221615_mixture_file4_t_k,
+CIBERSORTx_ASk_2,
+by = 'Mixture')
+colnames(correlation_ASk)
+### subset ASk dataframe, only patients ----
+correlation_ASk$Mixture
+filtered_GSE176153_mixture_file4_k_Dys <- GSE176153_mixture_file4_k[GSE176153_mixture_file4_k$hgnc_symbol %in%
+df_Dys_noFilter$SYMBOL.x,]
+View(filtered_GSE176153_mixture_file4_k_Dys)
+filtered_GSE221615_mixture_file4_k_Dys <- GSE221615_mixture_file4_k[GSE221615_mixture_file4_k$hgnc_symbol %in%
+df_Dys_noFilter$SYMBOL.x,]
+View(filtered_GSE221615_mixture_file4_k_Dys) #
+# transponer all df except the first column
+filtered_GSE176153_mixture_file4_t_k_Dys <- data.frame (t(filtered_GSE176153_mixture_file4_k_Dys[-1]))
+filtered_GSE221615_mixture_file4_t_k_Dys <- data.frame (t(filtered_GSE221615_mixture_file4_k_Dys[-1]))
+# assign column names
+colnames(filtered_GSE176153_mixture_file4_t_k_Dys) <- filtered_GSE176153_mixture_file4_k_Dys$hgnc_symbol
+colnames(filtered_GSE221615_mixture_file4_t_k_Dys) <- filtered_GSE221615_mixture_file4_k_Dys$hgnc_symbol
+View(filtered_GSE221615_mixture_file4_t_k_Dys) # 27 entries, 16 total columns
+# agrego columna Mixture
+filtered_GSE176153_mixture_file4_t_k_Dys$Mixture <- rownames(filtered_GSE176153_mixture_file4_t_k_Dys)
+filtered_GSE221615_mixture_file4_t_k_Dys$Mixture <- rownames(filtered_GSE221615_mixture_file4_t_k_Dys)
+CIBERSORTx_HTk0_2<- CIBERSORTx_HTk0
+CIBERSORTx_ASk0_2 <- CIBERSORTx_ASk0
+CIBERSORTx_ASk0_2 <- CIBERSORTx_ASk0
+CIBERSORTx_HTk0_2<- CIBERSORTx_HTk0
+# combino las bdd
+correlation_HTk_Dys <- dplyr::inner_join(filtered_GSE176153_mixture_file4_t_k_Dys,
+CIBERSORTx_HTk0_2,
+by = 'Mixture')
+View(correlation_HTk_Dys)
+correlation_ASk_Dys <- dplyr::inner_join(filtered_GSE221615_mixture_file4_t_k_Dys,
+CIBERSORTx_ASk_2,
+by = 'Mixture')
+View(correlation_ASk_Dys)
+correlation_HTk_Dys = correlation_HTk_Dys[,!(names(correlation_HTk_Dys) %in% del_HTk)]
+correlation_ASk_Dys = correlation_ASk_Dys[,!(names(correlation_ASk_Dys) %in% del_ASk)]
+library(Hmisc)
+corr_HTk_Dys <- Hmisc::rcorr(as.matrix(correlation_HTk_Dys)) # no funciona con columna Mixture
+View(corr_HTk_Dys)
+corr_p_values_HTk_Dys<- data.frame(corr_HTk_Dys$P)
+View (corr_p_values_HTk_Dys)
+corr_p_values_HTk_Dys$Symbol_Cell <- rownames(corr_p_values_HTk_Dys)
+write_xlsx(corr_p_values_HTk_Dys, "corr_p_values_HTk_Dys2.xlsx")
+library("writexl")
+write_xlsx(corr_p_values_HTk_Dys, "corr_p_values_HTk_Dys2.xlsx")
+corr_r_values_HTk_Dys<- data.frame(corr_HTk_Dys$r)
+View (corr_r_values_HTk_Dys)
+corr_r_values_HTk_Dys$Symbol_Cell <- rownames(corr_r_values_HTk_Dys)
+write_xlsx(corr_r_values_HTk_Dys, "corr_r_values_HTk_Dys2.xlsx")
+corr_ASk_Dys <- Hmisc::rcorr(as.matrix(correlation_ASk_Dys))
+corr_p_values_ASk_Dys<- data.frame(corr_ASk_Dys$P)
+corr_p_values_ASk_Dys$Symbol_Cell <- rownames(corr_p_values_ASk_Dys)
+write_xlsx(corr_p_values_ASk_Dys, "corr_p_values_ASk_Dys2.xlsx")
+corr_r_values_ASk_Dys<- data.frame(corr_ASk_Dys$r)
+corr_r_values_ASk_Dys$Symbol_Cell <- rownames(corr_r_values_ASk_Dys)
+write_xlsx(corr_r_values_ASk_Dys, "corr_r_values_ASk_Dys2.xlsx")
+library(corrplot)
+library(dplyr)
+r_HTk <- corr_HTk$r
+View(r_HTk) #  33 entries, 33 total columns
+View(CIBERSORTx_HTk0)
+CIBERSORTx_HTk <- CIBERSORTx_HTk0
+CIBERSORTx_HTk$Mixture <- c("CTL","CTL","CTL",
+"HT","HT","HT")
+View(CIBERSORTx_HTk)
+View(GSE176153_mixture_file4_k)
+df_Dys_noFilter$SYMBOL.x
+filtered_GSE176153_mixture_file4_k_Dys <- GSE176153_mixture_file4_k[GSE176153_mixture_file4_k$hgnc_symbol %in%
+df_Dys_noFilter$SYMBOL.x,]
+filtered_GSE221615_mixture_file4_k_Dys <- GSE221615_mixture_file4_k[GSE221615_mixture_file4_k$hgnc_symbol %in%
+df_Dys_noFilter$SYMBOL.x,]
+# transponer all df except the first column
+filtered_GSE176153_mixture_file4_t_k_Dys <- data.frame (t(filtered_GSE176153_mixture_file4_k_Dys[-1]))
+filtered_GSE221615_mixture_file4_t_k_Dys <- data.frame (t(filtered_GSE221615_mixture_file4_k_Dys[-1]))
+# assign column names
+colnames(filtered_GSE176153_mixture_file4_t_k_Dys) <- filtered_GSE176153_mixture_file4_k_Dys$hgnc_symbol
+colnames(filtered_GSE221615_mixture_file4_t_k_Dys) <- filtered_GSE221615_mixture_file4_k_Dys$hgnc_symbol
+# agrego columna Mixture
+filtered_GSE176153_mixture_file4_t_k_Dys$Mixture <- rownames(filtered_GSE176153_mixture_file4_t_k_Dys)
+filtered_GSE221615_mixture_file4_t_k_Dys$Mixture <- rownames(filtered_GSE221615_mixture_file4_t_k_Dys)
+# si no ejecute los OPCIONALES
+View (CIBERSORTx_HTk0)
+CIBERSORTx_HTk0_2<- CIBERSORTx_HTk0
+# combino las bdd
+correlation_HTk_Dys <- dplyr::inner_join(filtered_GSE176153_mixture_file4_t_k_Dys,
+CIBERSORTx_HTk0_2,
+by = 'Mixture')
+View(correlation_HTk_Dys)
+correlation_ASk_Dys <- dplyr::inner_join(filtered_GSE221615_mixture_file4_t_k_Dys,
+CIBERSORTx_ASk_2,
+by = 'Mixture')
+View(correlation_ASk_Dys)
+View(correlation_HTk_Dys)
+colnames(correlation_HTk_Dys)
+del_HTk <- c("Mixture", "B.cells.memory", "Plasma.cells",
+"T.cells.follicular.helper" , "T.cells.gamma.delta",
+"Macrophages.M0"   ,            "Macrophages.M1",
+"Dendritic.cells.resting",
+"Dendritic.cells.activated" , "Mast.cells.activated" ,
+"Eosinophils",
+"P.value" ,   "Correlation"  ,  "RMSE" )
+correlation_HTk_Dys = correlation_HTk_Dys[,!(names(correlation_HTk_Dys) %in% del_HTk)]
+View (correlation_HTk_Dys)
+del_ASk <- c("Mixture", "B.cells.naive", "Plasma.cells",
+"T.cells.CD4.memory.resting" ,  "T.cells.CD4.memory.activated",
+"T.cells.follicular.helper" , "T.cells.gamma.delta",
+"Macrophages.M0"   ,            "Macrophages.M1",
+"Dendritic.cells.resting",
+"Dendritic.cells.activated" , "Mast.cells.activated" ,
+"Eosinophils",
+"P.value" ,   "Correlation"  ,  "RMSE" )
+correlation_ASk_Dys = correlation_ASk_Dys[,!(names(correlation_ASk_Dys) %in% del_ASk)]
+View(correlation_ASk_Dys)
+corr_HTk_Dys <- Hmisc::rcorr(as.matrix(correlation_HTk_Dys)) # no funciona con columna Mixture
+corr_p_values_HTk_Dys<- data.frame(corr_HTk_Dys$P)
+corr_p_values_HTk_Dys$Symbol_Cell <- rownames(corr_p_values_HTk_Dys)
+write_xlsx(corr_p_values_HTk_Dys, "corr_p_values_HTk_Dys2.xlsx")
+corr_r_values_HTk_Dys<- data.frame(corr_HTk_Dys$r)
+corr_r_values_HTk_Dys$Symbol_Cell <- rownames(corr_r_values_HTk_Dys)
+write_xlsx(corr_r_values_HTk_Dys, "corr_r_values_HTk_Dys2.xlsx")
+corr_ASk_Dys <- Hmisc::rcorr(as.matrix(correlation_ASk_Dys))
+corr_p_values_ASk_Dys<- data.frame(corr_ASk_Dys$P)
+corr_p_values_ASk_Dys$Symbol_Cell <- rownames(corr_p_values_ASk_Dys)
+write_xlsx(corr_p_values_ASk_Dys, "corr_p_values_ASk_Dys2.xlsx")
+corr_r_values_ASk_Dys<- data.frame(corr_ASk_Dys$r)
+corr_r_values_ASk_Dys$Symbol_Cell <- rownames(corr_r_values_ASk_Dys)
+write_xlsx(corr_r_values_ASk_Dys, "corr_r_values_ASk_Dys2.xlsx")
+r_HTk <- corr_HTk$r
+View(r_HTk) #  28
+r_corr_HTk_Dys <- corr_HTk_Dys$r
+View(r_corr_HTk_Dys)
+P_corr_HTk_Dys <- corr_HTk_Dys$P
+colnames(r_corr_HTk_Dys)
+cols_to_keep_Dys <- c("DLL3" , "OSBPL10" ,  "TNFRSF13C" ,                   "GPM6A",
+"SAXO2" ,                       "IFRD1"  ,
+"IGFBP2" ,                      "MYH6"  ,                       "SOX6"  ,
+"NECTIN2" ,                     "BLK"  ,                        "RASAL3",
+"SPIB"    ,                     "ZNF354A"  ,                    "C4BPA" ,
+"ARHGAP24" ,                    "FCRLA"  ,                      "CD1C"  ,
+"CD19"     ,                    "MS4A3"  ,                      "HS3ST3A1")
+r_corr_HTk_Dys2<- r_corr_HTk_Dys[, cols_to_keep_Dys]
+View(r_corr_HTk_Dys2)
+r_corr_HTk_Dys2 <- r_corr_HTk_Dys2[rownames(r_corr_HTk_Dys2) %in% rows_to_keep_HTk2, ]
+View(r_corr_HTk_Dys2)
+P_corr_HTk_Dys2<- P_corr_HTk_Dys[, cols_to_keep_Dys]
+P_corr_HTk_Dys2 <- P_corr_HTk_Dys2[rownames(P_corr_HTk_Dys2) %in% rows_to_keep_HTk2, ]
+r_corr_ASk_Dys <- corr_ASk_Dys$r
+P_corr_ASk_Dys <- corr_ASk_Dys$P
+r_corr_ASk_Dys2<- r_corr_ASk_Dys[, cols_to_keep_Dys]
+r_corr_ASk_Dys2 <- r_corr_ASk_Dys2[rownames(r_corr_ASk_Dys2) %in% rows_to_keep_ASk2, ]
+P_corr_ASk_Dys2<- P_corr_ASk_Dys[, cols_to_keep_Dys]
+P_corr_ASk_Dys2 <- P_corr_ASk_Dys2[rownames(P_corr_ASk_Dys2) %in% rows_to_keep_ASk2, ]
+library(corrplot)
+corrplot(r_corr_HTk_Dys2,
+#  order="AOE", # hclust
+is.corr = F,
+col.lim = c(min(r_corr_HTk_Dys2), max(r_corr_HTk_Dys2)),
+method = "circle", # color
+col = colorRampPalette(c("red","white","blue"))(200),
+# col=brewer.pal(n=40, name="RdBu"),
+# type="lower", # display upper triangular of the correlation matrix
+diag = F, # Removes diagonal
+tl.col="black",
+tl.srt=45, # text label color and rotation
+p.mat = P_corr_HTk_Dys2,
+sig.level = 0.05,
+insig = "blank", # leave blank on no significant coefficient
+addCoef.col = "grey",  # Add correlation coefficients
+tl.cex = 0.5,
+number.cex = 0.5,
+number.digits = 1
+)
+corrplot(r_corr_ASk_Dys2,
+#  order="AOE", # hclust
+is.corr = F,
+col.lim = c(min(r_corr_ASk_Dys2), max(r_corr_ASk_Dys2)),
+method = "circle", # color
+col = colorRampPalette(c("red","white","blue"))(200),
+# col=brewer.pal(n=40, name="RdBu"),
+# type="lower", # display upper triangular of the correlation matrix
+diag = F, # Removes diagonal
+tl.col="black",
+tl.srt=45, # text label color and rotation
+p.mat = P_corr_ASk_Dys2,
+sig.level = 0.05,
+insig = "blank", # leave blank on no significant coefficient
+addCoef.col = "grey",  # Add correlation coefficients
+tl.cex = 0.5,
+number.cex = 0.5,
+number.digits = 1
+)
+View (corr_p_values_HTk_Dys)
+corrplot(r_corr_HTk_Dys2,
+#  order="AOE", # hclust
+is.corr = F,
+col.lim = c(min(r_corr_HTk_Dys2), max(r_corr_HTk_Dys2)),
+method = "circle", # color
+col = colorRampPalette(c("red","white","blue"))(200),
+# col=brewer.pal(n=40, name="RdBu"),
+# type="lower", # display upper triangular of the correlation matrix
+diag = F, # Removes diagonal
+tl.col="black",
+tl.srt=45, # text label color and rotation
+p.mat = P_corr_HTk_Dys2,
+sig.level = 0.05,
+insig = "blank", # leave blank on no significant coefficient
+addCoef.col = "grey",  # Add correlation coefficients
+tl.cex = 0.5,
+number.cex = 0.5,
+number.digits = 1
+)
+corrplot(r_corr_ASk_Dys2,
+#  order="AOE", # hclust
+is.corr = F,
+col.lim = c(min(r_corr_ASk_Dys2), max(r_corr_ASk_Dys2)),
+method = "circle", # color
+col = colorRampPalette(c("red","white","blue"))(200),
+# col=brewer.pal(n=40, name="RdBu"),
+# type="lower", # display upper triangular of the correlation matrix
+diag = F, # Removes diagonal
+tl.col="black",
+tl.srt=45, # text label color and rotation
+p.mat = P_corr_ASk_Dys2,
+sig.level = 0.05,
+insig = "blank", # leave blank on no significant coefficient
+addCoef.col = "grey",  # Add correlation coefficients
+tl.cex = 0.5,
+number.cex = 0.5,
+number.digits = 1
+)
+View(P_corr_HTk_Dys2)
+View(P_corr_ASk_Dys2)
+df_Up_L83 <- dplyr::inner_join(annotatedRes_L83_Up,
+annotatedRes_HT7q_Up,
+by = 'ENTREZID')
+dim(df_Up_L83) # Shared Up 18
+df_Down_L83 <- dplyr::inner_join(annotatedRes_L83_Down,
+annotatedRes_HT7q_Down,
+by = 'ENTREZID')
+dim(df_Down_L83) #  Shared Down 3
+df_Dys_L83 <- dplyr::inner_join(annotatedRes_L83_Dys,
+annotatedRes_HT7q_Dys,
+by = 'ENTREZID')
+dim(df_Dys_L83) # Shared Dys 61
+enrGO_BP_Dys_L25 <- clusterProfiler::enrichGO(sig_genes_Dys_L25,
+OrgDb = 'org.Hs.eg.db',
+ont="BP",
+pvalueCutoff = 0.05, # default 0.05
+pAdjustMethod = "BH",
+qvalueCutoff = 0.2, # default 0.2
+minGSSize = 10,
+maxGSSize = 500)
+enrGO_BP_Dys_L25 # 58 enriched terms
+enrGO_BP_Up_L25 <- clusterProfiler::enrichGO(gene= sig_genes_Up_L25,
+OrgDb = 'org.Hs.eg.db',
+ont="BP", # "BP" "MF" "CC"
+pvalueCutoff = 0.05,
+pAdjustMethod = "BH",
+qvalueCutoff = 0.2,
+minGSSize = 10, maxGSSize = 500)
+enrGO_BP_Up_L25 # 0 enriched terms
+enrGO_BP_Up_L87q <- clusterProfiler::enrichGO(gene= sig_genes_Up_L87q,
+OrgDb = 'org.Hs.eg.db',
+ont="BP", # "BP" "MF" "CC"
+pvalueCutoff = 0.05,
+pAdjustMethod = "BH",
+qvalueCutoff = 0.2,
+minGSSize = 10, maxGSSize = 500)
+enrGO_BP_Up_L87q # 0 enriched terms
+enrGO_BP_Down_L87q <- clusterProfiler::enrichGO(sig_genes_Down_L87q,
+OrgDb = 'org.Hs.eg.db',
+ont="BP",
+pvalueCutoff = 0.05,
+pAdjustMethod = "BH",
+qvalueCutoff = 0.2,
+minGSSize = 10, maxGSSize = 500)
+enrGO_BP_Down_L87q # 0 enriched terms
+enrGO_BP_Dys_L87q <- clusterProfiler::enrichGO(sig_genes_Dys_L87q,
+OrgDb = 'org.Hs.eg.db',
+ont="BP",
+pvalueCutoff = 0.05, # default 0.05
+pAdjustMethod = "BH",
+qvalueCutoff = 0.2, # default 0.2
+minGSSize = 10,
+maxGSSize = 500)
+enrGO_BP_Dys_L87q # 54 enriched terms
+enrGO_BP_Up_L83 <- clusterProfiler::enrichGO(gene= sig_genes_Up_L83,
+OrgDb = 'org.Hs.eg.db',
+ont="BP", # "BP" "MF" "CC"
+pvalueCutoff = 0.05,
+pAdjustMethod = "BH",
+qvalueCutoff = 0.2,
+minGSSize = 10, maxGSSize = 500)
+enrGO_BP_Up_L83 # 46 enriched terms
+enrGO_BP_Dys_L83 <- clusterProfiler::enrichGO(sig_genes_Dys_L83,
+OrgDb = 'org.Hs.eg.db',
+ont="BP",
+pvalueCutoff = 0.05, # default 0.05
+pAdjustMethod = "BH",
+qvalueCutoff = 0.2, # default 0.2
+minGSSize = 10,
+maxGSSize = 500)
+enrGO_BP_Dys_L83 # 42 enriched terms
+df_Up_RA69q <- dplyr::inner_join(annotatedRes_RA69q_Up,
+annotatedRes_HT7q_Up,
+by = 'ENTREZID')
+dim(df_Up_RA69q) # Shared Up 28
+df_Down_RA69q <- dplyr::inner_join(annotatedRes_RA69q_Down,
+annotatedRes_HT7q_Down,
+by = 'ENTREZID')
+dim(df_Down_RA69q) #  Shared Down 3
+df_Dys_RA69q <- dplyr::inner_join(annotatedRes_RA69q_Dys,
+annotatedRes_HT7q_Dys,
+by = 'ENTREZID')
+dim(df_Dys_RA69q) # Shared Dys 70
+df_Up_RA81 <- dplyr::inner_join(annotatedRes_RA81_Up,
+annotatedRes_HT7q_Up,
+by = 'ENTREZID')
+dim(df_Up_RA81) # Shared Up 26
+df_Down_RA81 <- dplyr::inner_join(annotatedRes_RA81_Down,
+annotatedRes_HT7q_Down,
+by = 'ENTREZID')
+dim(df_Down_RA81) #  Shared Down 12
+df_Dys_RA81 <- dplyr::inner_join(annotatedRes_RA81_Dys,
+annotatedRes_HT7q_Dys,
+by = 'ENTREZID')
+dim(df_Dys_RA81) # Shared Dys 102
+enrGO_BP_Up_RA69q <- clusterProfiler::enrichGO(gene= sig_genes_Up_RA69q,
+OrgDb = 'org.Hs.eg.db',
+ont="BP", # "BP" "MF" "CC"
+pvalueCutoff = 0.05,
+pAdjustMethod = "BH",
+qvalueCutoff = 0.2,
+minGSSize = 10, maxGSSize = 500)
+enrGO_BP_Up_RA69q # 4 enriched terms
+enrGO_BP_Dys_RA69q <- clusterProfiler::enrichGO(sig_genes_Dys_RA69q,
+OrgDb = 'org.Hs.eg.db',
+ont="BP",
+pvalueCutoff = 0.05, # default 0.05
+pAdjustMethod = "BH",
+qvalueCutoff = 0.2, # default 0.2
+minGSSize = 10,
+maxGSSize = 500)
+enrGO_BP_Dys_RA69q # 52 enriched terms
+enrGO_BP_Up_RA81 <- clusterProfiler::enrichGO(gene= sig_genes_Up_RA81,
+OrgDb = 'org.Hs.eg.db',
+ont="BP", # "BP" "MF" "CC"
+pvalueCutoff = 0.05,
+pAdjustMethod = "BH",
+qvalueCutoff = 0.2,
+minGSSize = 10, maxGSSize = 500)
+enrGO_BP_Up_RA81 # 0 enriched terms
+enrGO_BP_Down_RA81 <- clusterProfiler::enrichGO(sig_genes_Down_RA81,
+OrgDb = 'org.Hs.eg.db',
+ont="BP",
+pvalueCutoff = 0.05,
+pAdjustMethod = "BH",
+qvalueCutoff = 0.2,
+minGSSize = 10, maxGSSize = 500)
+enrGO_BP_Down_RA81 # 0 enriched terms
+enrGO_BP_Dys_RA81 <- clusterProfiler::enrichGO(sig_genes_Dys_RA81,
+OrgDb = 'org.Hs.eg.db',
+ont="BP",
+pvalueCutoff = 0.05, # default 0.05
+pAdjustMethod = "BH",
+qvalueCutoff = 0.2, # default 0.2
+minGSSize = 10,
+maxGSSize = 500)
+enrGO_BP_Dys_RA81 # 38 enriched terms
+sig_genes_Up_L83 <- df_Up_L83$ENTREZID
+View(sig_genes_Up_L83) # interger 18
+sig_genes_Up_L83 <- as.character(sig_genes_Up_L83) # chr
+sig_genes_Down_L83 <- df_Down_L83$ENTREZID
+sig_genes_Down_L83 <- as.character(sig_genes_Down_L83) # chr
+sig_genes_Dys_L83 <- df_Dys_L83$ENTREZID
+sig_genes_Dys_L83 <- as.character(sig_genes_Dys_L83) # chr
+enrGO_BP_Up_L83 <- clusterProfiler::enrichGO(gene= sig_genes_Up_L83,
+OrgDb = 'org.Hs.eg.db',
+ont="BP", # "BP" "MF" "CC"
+pvalueCutoff = 0.05,
+pAdjustMethod = "BH",
+qvalueCutoff = 0.2,
+minGSSize = 10, maxGSSize = 500)
+enrGO_BP_Up_L83 # 46 enriched terms
+enrGO_BP_Up_L83.df <- as.data.frame(enrGO_BP_Up_L83)
+View (enrGO_BP_Up_L83.df)
