@@ -1,3 +1,4 @@
 .RData
-.RDataTmp*
+.RDataTmp
 .Rhistory
+.Rproj.user/
